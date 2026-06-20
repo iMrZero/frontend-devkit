@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- icons -->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icon/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/icon/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/icon/favicon-16x16.png"
+    />
+    <link rel="manifest" href="/icon/site.webmanifest" />
+    <title>Frontend DevKit</title>
+
+    <!-- Tabler Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"
+    />
+
+    <!-- App styles -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ========== SIDEBAR ========== -->
+      <aside class="sidebar">
+        <div class="sidebar-title">DevKit</div>
+
+        <div class="nav-item active" onclick="switchTab('fonts', this)">
+          <i class="ti ti-letter-case" aria-hidden="true"></i>
+          <span>Fonts</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('icons', this)">
+          <i class="ti ti-icons" aria-hidden="true"></i>
+          <span>Icons</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('colors', this)">
+          <i class="ti ti-palette" aria-hidden="true"></i>
+          <span>Colors</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('images', this)">
+          <i class="ti ti-photo" aria-hidden="true"></i>
+          <span>Images</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('css', this)">
+          <i class="ti ti-code" aria-hidden="true"></i>
+          <span>CSS Kit</span>
+        </div>
+      </aside>
+
+      <!-- ========== MAIN ========== -->
+      <div class="main">
+        <!-- Top search bar -->
+        <div class="topbar">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search fonts, icons, colors..."
+            oninput="onSearch(this.value)"
+            aria-label="Search"
+          />
+          <kbd title="Press Ctrl+K to focus search">Ctrl+K</kbd>
+        </div>
+
+        <!-- Scrollable content area -->
+        <div class="content">
+          <!-- ==================
+           FONTS MODULE
+           ================== -->
+          <section
+            class="module active"
+            id="tab-fonts"
+            aria-label="Font pairings"
+          >
+            <div class="section-title">Popular font pairings</div>
+
+            <!-- Font detail panel — shown after selection -->
+            <div class="card" id="font-detail" style="display: none">
+              <div id="font-weight-selector">
+                <!-- Weight selector rendered here -->
+              </div>
+
+              <div
+                id="font-selection-info"
+                style="
+                  margin-bottom: 1.5rem;
+                  padding: 1rem;
+                  background: var(--bg-secondary);
+                  border-radius: 6px;
+                  display: none;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 0.5rem;
+                  "
+                >
+                  <span style="font-weight: 600" id="selected-font-info"></span>
+                  <button
+                    class="btn"
+                    onclick="copySelectedFont()"
+                    style="font-size: 12px; padding: 0.4rem 0.8rem"
+                  >
+                    Copy Selected
+                  </button>
+                </div>
+              </div>
+
+              <div class="section-title">Import code</div>
+              <div class="code-block" id="font-import-code">
+                <button class="copy-btn" onclick="copyCode('font-import-code')">
+                  Copy
+                </button>
+              </div>
+
+              <div class="section-title" style="margin-top: 12px">
+                CSS usage
+              </div>
+              <div class="code-block" id="font-css-code">
+                <button class="copy-btn" onclick="copyCode('font-css-code')">
+                  Copy
+                </button>
+              </div>
+
+              <div class="font-preview" id="font-preview-text">
+                The quick brown fox jumps over the lazy dog
+              </div>
+            </div>
+            <div class="font-grid" id="font-grid">
+              <!-- Rendered by renderFonts() -->
+            </div>
+          </section>
+
+          <!-- ==================
+           ICONS MODULE
+           ================== -->
+          <section class="module" id="tab-icons" aria-label="Icon explorer">
+            <div class="section-title">
+              Tabler icons — click any icon to copy
+            </div>
+
+            <div class="icon-controls">
+              <button class="btn" onclick="setIconSize(16)">16px</button>
+              <button class="btn" onclick="setIconSize(20)">20px</button>
+              <button class="btn" onclick="setIconSize(24)">24px</button>
+              <button class="btn" onclick="setIconSize(32)">32px</button>
+
+              <label
+                for="icon-color"
+                style="font-size: 13px; color: var(--text-secondary)"
+              >
+                Color
+              </label>
+              <input
+                type="color"
+                id="icon-color"
+                value="#6C63FF"
+                onchange="renderIcons()"
+                aria-label="Icon color"
+              />
+
+              <select
+                onchange="setIconFormat(this.value)"
+                aria-label="Copy format"
+              >
+                <option value="tabler">Tabler HTML</option>
+                <option value="svg">SVG</option>
+                <option value="jsx">JSX class</option>
+              </select>
+            </div>
+
+            <div class="icon-grid" id="icon-grid">
+              <!-- Rendered by renderIcons() -->
+            </div>
+          </section>
+
+          <!-- ==================
+           COLORS MODULE
+           ================== -->
+          <section class="module" id="tab-colors" aria-label="Color studio">
+            <div class="grid2">
+              <!-- Picker + shades -->
+              <div class="card">
+                <div class="section-title">Pick a base color</div>
+
+                <div class="color-controls">
+                  <input
+                    type="color"
+                    id="color-picker"
+                    value="#6C63FF"
+                    oninput="updateColors()"
+                    aria-label="Base color"
+                  />
+                  <input
+                    type="text"
+                    id="color-hex"
+                    value="#6C63FF"
+                    oninput="syncColorFromText(this.value)"
+                    maxlength="7"
+                    aria-label="Hex value"
+                  />
+                  <button
+                    class="btn"
+                    onclick="
+                      copyText(document.getElementById('color-hex').value)
+                    "
+                    aria-label="Copy hex"
+                  >
+                    <i class="ti ti-copy" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <div class="section-title">Shade scale</div>
+                <div class="shade-row" id="shade-row">
+                  <!-- Rendered by updateColors() -->
+                </div>
+                <div class="shade-labels">
+                  <span>50</span><span>100</span><span>200</span><span>300</span
+                  ><span>400</span> <span>500</span><span>600</span
+                  ><span>700</span><span>800</span><span>900</span>
+                </div>
+              </div>
+
+              <!-- Palette generator -->
+              <div class="card">
+                <div class="section-title">Palette generator</div>
+                <div class="palette-grid" id="palette-grid">
+                  <!-- Rendered by updateColors() -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Contrast checker -->
+            <div class="card">
+              <div class="section-title">Contrast checker (WCAG)</div>
+              <div class="contrast-row">
+                <label>
+                  Text
+                  <input
+                    type="color"
+                    id="contrast-text"
+                    value="#FFFFFF"
+                    oninput="checkContrast()"
+                    aria-label="Text color"
+                  />
+                </label>
+                <label>
+                  Background
+                  <input
+                    type="color"
+                    id="contrast-bg"
+                    value="#6C63FF"
+                    oninput="checkContrast()"
+                    aria-label="Background color"
+                  />
+                </label>
+                <div class="contrast-preview" id="contrast-preview">
+                  Sample Text Aa
+                </div>
+                <div class="contrast-result" id="contrast-result"></div>
+              </div>
+
+              <div class="section-title" style="margin-top: 12px">
+                CSS variables output
+              </div>
+              <div class="code-block" id="color-css-output">
+                <button class="copy-btn" onclick="copyCode('color-css-output')">
+                  Copy
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================
+           IMAGES MODULE
+           ================== -->
+          <section class="module" id="tab-images" aria-label="Image finder">
+            <div class="card">
+              <div class="section-title">Search free images (Unsplash)</div>
+
+              <div class="img-search-row">
+                <input
+                  type="text"
+                  id="img-search"
+                  placeholder="nature, technology, office..."
+                  aria-label="Image search query"
+                  onkeydown="if (event.key === 'Enter') searchImages();"
+                />
+                <select id="img-size" aria-label="Image size">
+                  <option value="800x600">800×600</option>
+                  <option value="1280x720">1280×720</option>
+                  <option value="1920x1080">1920×1080</option>
+                  <option value="400x400">400×400 (sq)</option>
+                </select>
+                <button class="btn btn-accent" onclick="searchImages()">
+                  <i class="ti ti-search" aria-hidden="true"></i>
+                  Search
+                </button>
+              </div>
+
+              <div class="quick-tags" id="img-quick-tags">
+                <!-- Rendered by renderImageTags() -->
+              </div>
+            </div>
+
+            <div class="img-grid" id="img-grid">
+              <!-- Rendered by searchImages() -->
+            </div>
+          </section>
+
+          <!-- ==================
+           CSS KIT MODULE
+           ================== -->
+          <section class="module" id="tab-css" aria-label="CSS toolkit">
+            <div class="grid2">
+              <!-- CSS Reset -->
+              <div class="card">
+                <div class="section-title">CSS Reset</div>
+                <div class="reset-controls">
+                  <button class="btn" onclick="showReset('modern')">
+                    Modern
+                  </button>
+                  <button class="btn" onclick="showReset('minimal')">
+                    Minimal
+                  </button>
+                  <button class="btn" onclick="showReset('meyer')">
+                    Meyer
+                  </button>
+                </div>
+                <div class="code-block reset-code" id="reset-code">
+                  <button class="copy-btn" onclick="copyCode('reset-code')">
+                    Copy
+                  </button>
+                </div>
+              </div>
+
+              <!-- Breakpoints -->
+              <div class="card">
+                <div class="section-title">Breakpoints (mobile-first)</div>
+                <div id="bp-table">
+                  <!-- Rendered by renderBreakpoints() -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Utility snippets -->
+            <div class="card">
+              <div class="section-title">Utility snippets</div>
+              <div class="snippets-grid" id="snippets-grid">
+                <!-- Rendered by renderSnippets() -->
+              </div>
+            </div>
+          </section>
+        </div>
+        <!-- /.content -->
+      </div>
+      <!-- /.main -->
+    </div>
+    <!-- /.app -->
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+
+    <!-- App logic - Component-based architecture -->
+    <script src="js/state.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/fonts-component.js"></script>
+    <script src="js/icons-component.js"></script>
+    <script src="js/colors-component.js"></script>
+    <script src="js/images-component.js"></script>
+    <script src="js/css-component.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
